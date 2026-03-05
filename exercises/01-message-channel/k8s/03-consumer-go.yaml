@@ -1,0 +1,38 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-consumer-go
+  namespace: kafka-exercises
+  labels:
+    app: order-consumer-go
+    pattern: message-channel
+    language: go
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-consumer-go
+  template:
+    metadata:
+      labels:
+        app: order-consumer-go
+    spec:
+      containers:
+      - name: consumer
+        image: order-consumer-go:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "orders-topic"
+        - name: GROUP_ID
+          value: "order-consumer-group-go"
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"

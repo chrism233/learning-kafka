@@ -1,0 +1,143 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: json-producer
+  labels:
+    app: json-producer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: json-producer
+  template:
+    metadata:
+      labels:
+        app: json-producer
+    spec:
+      containers:
+      - name: producer
+        image: python:3.11-slim
+        command: ["/bin/bash"]
+        args:
+          - -c
+          - |
+            pip install kafka-python
+            python /app/app.py
+        volumeMounts:
+        - name: app-code
+          mountPath: /app
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+      volumes:
+      - name: app-code
+        configMap:
+          name: json-producer-code
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: json-producer-code
+data:
+  app.py: |
+    #!/usr/bin/env python3
+    """JSON Order Producer - Legacy System Simulator"""
+    
+    import json
+    import random
+    import time
+    from kafka import KafkaProducer
+    import logging
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
+    logger = logging.getLogger(__name__)
+
+    KAFKA_BOOTSTRAP_SERVERS = 'my-cluster-kafka-bootstrap:9092'
+    TOPIC = 'orders-json'
+
+    PRODUCTS = [
+        ('PROD-001', 'Laptop Pro', 1299.99),
+        ('PROD-002', 'Wireless Mouse', 29.99),
+        ('PROD-003', 'Mechanical Keyboard', 159.99),
+        ('PROD-004', 'Monitor 27"', 399.99),
+        ('PROD-005', 'USB-C Cable', 19.99),
+        ('PROD-006', 'Webcam HD', 89.99),
+        ('PROD-007', 'Headphones', 249.99),
+        ('PROD-008', 'Desk Lamp', 45.99),
+        ('PROD-009', 'Phone Stand', 24.99),
+        ('PROD-010', 'Laptop Bag', 79.99)
+    ]
+
+    def create_producer():
+        try:
+            producer = KafkaProducer(
+                bootstrap_servers=KAFKA_BOOTSTRAP_SERVERS,
+                value_serializer=lambda v: json.dumps(v).encode('utf-8'),
+                key_serializer=lambda k: k.encode('utf-8') if k else None,
+                acks='all',
+                retries=3,
+                max_in_flight_requests_per_connection=1,
+                compression_type='gzip'
+            )
+            logger.info(f"✅ Connected to Kafka at {KAFKA_BOOTSTRAP_SERVERS}")
+            return producer
+        except Exception as e:
+            logger.error(f"❌ Failed to create producer: {e}")
+            raise
+
+    def generate_order(order_number):
+        product_id, product_name, price = random.choice(PRODUCTS)
+        quantity = random.randint(1, 5)
+        
+        order = {
+            'order_id': f'ORD-{order_number:06d}',
+            'customer_id': f'CUST-{random.randint(1000, 9999)}',
+            'product_id': product_id,
+            'quantity': quantity,
+            'price': round(price * quantity, 2),
+            'timestamp': int(time.time() * 1000)
+        }
+        return order
+
+    def main():
+        logger.info("🚀 Starting JSON Order Producer")
+        logger.info(f"📤 Publishing to topic: {TOPIC}")
+        logger.info("-" * 60)
+        
+        producer = create_producer()
+        order_count = 0
+        
+        try:
+            while True:
+                order_count += 1
+                order = generate_order(order_count)
+                key = order['order_id']
+                
+                producer.send(TOPIC, key=key, value=order)
+                
+                logger.info(
+                    f"📦 Sent JSON Order #{order_count}: "
+                    f"order_id={order['order_id']}, "
+                    f"product={order['product_id']}, "
+                    f"price=${order['price']:.2f}"
+                )
+                
+                producer.flush()
+                time.sleep(2)
+                
+        except KeyboardInterrupt:
+            logger.info("\n⏹️  Shutting down producer...")
+        finally:
+            logger.info(f"📊 Total orders sent: {order_count}")
+            producer.close()
+
+    if __name__ == '__main__':
+        main()

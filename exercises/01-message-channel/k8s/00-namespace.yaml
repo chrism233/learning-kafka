@@ -1,0 +1,8 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka-exercises
+  labels:
+    name: kafka-exercises
+    purpose: learning

@@ -1,0 +1,36 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-producer-rust
+  namespace: kafka-exercises
+  labels:
+    app: order-producer-rust
+    pattern: message-channel
+    language: rust
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-producer-rust
+  template:
+    metadata:
+      labels:
+        app: order-producer-rust
+    spec:
+      containers:
+      - name: producer
+        image: order-producer-rust:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "orders-topic"
+        resources:
+          requests:
+            memory: "16Mi"    # Rust binary is extremely lean
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"

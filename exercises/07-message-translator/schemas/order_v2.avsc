@@ -1,0 +1,56 @@
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "com.example.ecommerce",
+  "doc": "Order event schema v2 - Backward compatible with v1",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "string",
+      "doc": "Unique order identifier"
+    },
+    {
+      "name": "customer_id",
+      "type": "string",
+      "doc": "Customer identifier"
+    },
+    {
+      "name": "product_id",
+      "type": "string",
+      "doc": "Product SKU"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "doc": "Quantity ordered"
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "doc": "Unit price in USD"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Order timestamp in milliseconds since epoch"
+    },
+    {
+      "name": "customer_email",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Customer email address (added in v2)"
+    },
+    {
+      "name": "shipping_address",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Shipping address (added in v2)"
+    },
+    {
+      "name": "discount_code",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Applied discount code if any (added in v2)"
+    }
+  ]
+}

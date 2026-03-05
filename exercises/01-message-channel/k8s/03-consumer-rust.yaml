@@ -1,0 +1,38 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-consumer-rust
+  namespace: kafka-exercises
+  labels:
+    app: order-consumer-rust
+    pattern: message-channel
+    language: rust
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-consumer-rust
+  template:
+    metadata:
+      labels:
+        app: order-consumer-rust
+    spec:
+      containers:
+      - name: consumer
+        image: order-consumer-rust:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "orders-topic"
+        - name: GROUP_ID
+          value: "order-consumer-group-rust"
+        resources:
+          requests:
+            memory: "16Mi"
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"

@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-consumer
+  namespace: kafka
+  labels:
+    app: job-consumer
+    exercise: "03-point-to-point"
+spec:
+  replicas: 3  # Start with 3 workers (competing consumers)
+  selector:
+    matchLabels:
+      app: job-consumer
+  template:
+    metadata:
+      labels:
+        app: job-consumer
+    spec:
+      containers:
+      - name: consumer
+        image: job-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "job-processing"
+        - name: GROUP_ID
+          value: "job-processor-group"  # SAME GROUP for all workers
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+      # Allow multiple pods on same node for demo
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - job-consumer
+              topologyKey: kubernetes.io/hostname

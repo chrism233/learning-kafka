@@ -1,0 +1,32 @@
+---
+# Topic for JSON-formatted orders (input)
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: orders-json
+  labels:
+    strimzi.io/cluster: my-cluster
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 7200000  # 2 hours
+    segment.bytes: 1073741824
+    compression.type: gzip
+---
+# Topic for Avro-formatted orders (output)
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: orders-avro
+  labels:
+    strimzi.io/cluster: my-cluster
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 7200000  # 2 hours
+    segment.bytes: 1073741824
+    compression.type: snappy  # Avro already compressed
+    # Optionally enforce schema validation (requires Strimzi 0.34+)
+    # confluent.value.schema.validation: true

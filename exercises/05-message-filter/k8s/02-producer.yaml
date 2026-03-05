@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-producer-filter
+  namespace: kafka
+  labels:
+    app: order-producer-filter
+    pattern: message-filter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-producer-filter
+  template:
+    metadata:
+      labels:
+        app: order-producer-filter
+    spec:
+      containers:
+      - name: producer
+        image: order-producer-filter:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "all-orders"
+        - name: PRODUCE_INTERVAL
+          value: "3"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"

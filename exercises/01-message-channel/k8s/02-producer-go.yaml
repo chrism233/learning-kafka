@@ -1,0 +1,36 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-producer-go
+  namespace: kafka-exercises
+  labels:
+    app: order-producer-go
+    pattern: message-channel
+    language: go
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order-producer-go
+  template:
+    metadata:
+      labels:
+        app: order-producer-go
+    spec:
+      containers:
+      - name: producer
+        image: order-producer-go:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "orders-topic"
+        resources:
+          requests:
+            memory: "32Mi"    # Go binary needs far less memory than Python
+            cpu: "50m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"

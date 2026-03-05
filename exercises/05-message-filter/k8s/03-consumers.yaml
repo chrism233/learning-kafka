@@ -1,0 +1,123 @@
+---
+# High-Value Filter Consumer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: high-value-filter
+  namespace: kafka
+  labels:
+    app: high-value-filter
+    pattern: message-filter
+    filter-type: high-value
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: high-value-filter
+  template:
+    metadata:
+      labels:
+        app: high-value-filter
+    spec:
+      containers:
+      - name: consumer
+        image: high-value-filter:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "all-orders"
+        - name: GROUP_ID
+          value: "high-value-orders-group"
+        - name: HIGH_VALUE_THRESHOLD
+          value: "1000"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+
+---
+# Premium Customer Filter Consumer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: premium-filter
+  namespace: kafka
+  labels:
+    app: premium-filter
+    pattern: message-filter
+    filter-type: premium
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: premium-filter
+  template:
+    metadata:
+      labels:
+        app: premium-filter
+    spec:
+      containers:
+      - name: consumer
+        image: premium-filter:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "all-orders"
+        - name: GROUP_ID
+          value: "premium-customer-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+
+---
+# Regional Filter Consumer (US)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: regional-filter
+  namespace: kafka
+  labels:
+    app: regional-filter
+    pattern: message-filter
+    filter-type: regional
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-filter
+  template:
+    metadata:
+      labels:
+        app: regional-filter
+    spec:
+      containers:
+      - name: consumer
+        image: regional-filter:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+        - name: TOPIC_NAME
+          value: "all-orders"
+        - name: GROUP_ID
+          value: "us-regional-group"
+        - name: TARGET_REGION
+          value: "US"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"

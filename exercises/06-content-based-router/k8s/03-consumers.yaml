@@ -1,0 +1,140 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: premium-service
+  labels:
+    app: premium-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: premium-service
+  template:
+    metadata:
+      labels:
+        app: premium-service
+    spec:
+      containers:
+      - name: consumer
+        image: cbr-premium-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "premium-orders"
+        - name: GROUP_ID
+          value: "premium-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: basic-service
+  labels:
+    app: basic-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: basic-service
+  template:
+    metadata:
+      labels:
+        app: basic-service
+    spec:
+      containers:
+      - name: consumer
+        image: cbr-basic-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "basic-orders"
+        - name: GROUP_ID
+          value: "basic-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-service
+  labels:
+    app: fraud-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fraud-service
+  template:
+    metadata:
+      labels:
+        app: fraud-service
+    spec:
+      containers:
+      - name: consumer
+        image: cbr-fraud-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "high-value-orders"
+        - name: GROUP_ID
+          value: "fraud-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: regional-service
+  labels:
+    app: regional-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-service
+  template:
+    metadata:
+      labels:
+        app: regional-service
+    spec:
+      containers:
+      - name: consumer
+        image: cbr-regional-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "us-orders"
+        - name: GROUP_ID
+          value: "regional-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"

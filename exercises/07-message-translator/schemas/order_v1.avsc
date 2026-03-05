@@ -1,0 +1,38 @@
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "com.example.ecommerce",
+  "doc": "Order event schema v1",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "string",
+      "doc": "Unique order identifier"
+    },
+    {
+      "name": "customer_id",
+      "type": "string",
+      "doc": "Customer identifier"
+    },
+    {
+      "name": "product_id",
+      "type": "string",
+      "doc": "Product SKU"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "doc": "Quantity ordered"
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "doc": "Unit price in USD"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Order timestamp in milliseconds since epoch"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaTopic
+metadata:
+  name: job-processing
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: my-cluster
+    exercise: "03-point-to-point"
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000  # 7 days
+    segment.bytes: 1073741824  # 1GB
+    cleanup.policy: delete
+    min.insync.replicas: 1

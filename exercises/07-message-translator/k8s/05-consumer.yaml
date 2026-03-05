@@ -1,0 +1,152 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: avro-consumer
+  labels:
+    app: avro-consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: avro-consumer
+  template:
+    metadata:
+      labels:
+        app: avro-consumer
+    spec:
+      containers:
+      - name: consumer
+        image: python:3.11-slim
+        command: ["/bin/bash"]
+        args:
+          - -c
+          - |
+            pip install confluent-kafka avro-python3
+            python /app/app.py
+        volumeMounts:
+        - name: app-code
+          mountPath: /app
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: SCHEMA_REGISTRY_URL
+          value: "http://schema-registry:8081"
+        - name: TOPIC
+          value: "orders-avro"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+      volumes:
+      - name: app-code
+        configMap:
+          name: avro-consumer-code
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: avro-consumer-code
+data:
+  app.py: |
+    #!/usr/bin/env python3
+    """Avro Order Consumer - Modern Service"""
+    
+    import time
+    from confluent_kafka.avro import AvroConsumer
+    import logging
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
+    logger = logging.getLogger(__name__)
+
+    KAFKA_BOOTSTRAP_SERVERS = 'my-cluster-kafka-bootstrap:9092'
+    SCHEMA_REGISTRY_URL = 'http://schema-registry:8081'
+    TOPIC = 'orders-avro'
+    CONSUMER_GROUP = 'avro-consumer-group'
+
+    class AvroOrderConsumer:
+        def __init__(self):
+            self.consumer = self._create_consumer()
+            self.messages_consumed = 0
+            
+        def _create_consumer(self):
+            consumer_conf = {
+                'bootstrap.servers': KAFKA_BOOTSTRAP_SERVERS,
+                'schema.registry.url': SCHEMA_REGISTRY_URL,
+                'group.id': CONSUMER_GROUP,
+                'auto.offset.reset': 'earliest',
+                'enable.auto.commit': True,
+                'session.timeout.ms': 6000
+            }
+            consumer = AvroConsumer(consumer_conf)
+            consumer.subscribe([TOPIC])
+            logger.info(f"✅ Subscribed to: {TOPIC}")
+            logger.info(f"✅ Schema Registry: {SCHEMA_REGISTRY_URL}")
+            return consumer
+        
+        def process_order(self, order):
+            try:
+                order_id = order['order_id']
+                product_id = order['product_id']
+                quantity = order['quantity']
+                price = order['price']
+                
+                logger.info(
+                    f"📦 Order {order_id}: "
+                    f"Product={product_id}, Qty={quantity}, Price=${price:.2f}"
+                )
+                
+                # Check for v2 schema fields
+                if 'customer_email' in order and order['customer_email']:
+                    logger.info(f"   📧 Email: {order['customer_email']}")
+                if 'shipping_address' in order and order['shipping_address']:
+                    logger.info(f"   📍 Address: {order['shipping_address']}")
+                if 'discount_code' in order and order['discount_code']:
+                    logger.info(f"   🎫 Discount: {order['discount_code']}")
+                
+                self.messages_consumed += 1
+                
+            except Exception as e:
+                logger.error(f"❌ Error processing order: {e}")
+        
+        def consume_messages(self):
+            logger.info("🚀 Starting Avro Order Consumer")
+            logger.info(f"📥 Consuming from: {TOPIC}")
+            logger.info(f"📊 Format: Avro (Schema Registry)")
+            logger.info("-" * 60)
+            
+            try:
+                while True:
+                    msg = self.consumer.poll(timeout=1.0)
+                    if msg is None:
+                        continue
+                    if msg.error():
+                        logger.error(f"Error: {msg.error()}")
+                        continue
+                    
+                    order = msg.value()
+                    if order is not None:
+                        self.process_order(order)
+                        
+            except KeyboardInterrupt:
+                logger.info("\n⏹️  Shutting down...")
+            finally:
+                logger.info(f"📊 Consumed: {self.messages_consumed}")
+                self.consumer.close()
+
+    def main():
+        logger.info("🎯 Avro Consumer - Schema Registry Enabled")
+        logger.info("⏳ Waiting for services...")
+        time.sleep(10)
+        
+        consumer = AvroOrderConsumer()
+        consumer.consume_messages()
+
+    if __name__ == '__main__':
+        main()

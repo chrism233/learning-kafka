@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-producer
+  namespace: kafka
+  labels:
+    app: job-producer
+    exercise: "03-point-to-point"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: job-producer
+  template:
+    metadata:
+      labels:
+        app: job-producer
+    spec:
+      containers:
+      - name: producer
+        image: job-producer:latest
+        imagePullPolicy: Never  # For local development
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "job-processing"
+        - name: PRODUCE_INTERVAL
+          value: "2"  # Produce every 2 seconds
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"

@@ -1,0 +1,116 @@
+---
+# Email Consumer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-consumer
+  namespace: kafka
+  labels:
+    app: email-consumer
+    exercise: "02-publish-subscribe"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-consumer
+  template:
+    metadata:
+      labels:
+        app: email-consumer
+    spec:
+      containers:
+      - name: consumer
+        image: email-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "order-events"
+        - name: GROUP_ID
+          value: "email-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+
+---
+# Analytics Consumer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-consumer
+  namespace: kafka
+  labels:
+    app: analytics-consumer
+    exercise: "02-publish-subscribe"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analytics-consumer
+  template:
+    metadata:
+      labels:
+        app: analytics-consumer
+    spec:
+      containers:
+      - name: consumer
+        image: analytics-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "order-events"
+        - name: GROUP_ID
+          value: "analytics-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+
+---
+# Inventory Consumer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-consumer
+  namespace: kafka
+  labels:
+    app: inventory-consumer
+    exercise: "02-publish-subscribe"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-consumer
+  template:
+    metadata:
+      labels:
+        app: inventory-consumer
+    spec:
+      containers:
+      - name: consumer
+        image: inventory-consumer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: TOPIC_NAME
+          value: "order-events"
+        - name: GROUP_ID
+          value: "inventory-service-group"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"

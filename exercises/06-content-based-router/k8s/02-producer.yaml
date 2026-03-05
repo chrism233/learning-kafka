@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smart-order-router
+  labels:
+    app: smart-order-router
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smart-order-router
+  template:
+    metadata:
+      labels:
+        app: smart-order-router
+    spec:
+      containers:
+      - name: producer
+        image: cbr-producer:latest
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "my-cluster-kafka-bootstrap:9092"
+        - name: ORDERS_PER_MINUTE
+          value: "10"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
